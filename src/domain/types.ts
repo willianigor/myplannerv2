@@ -1,0 +1,421 @@
+export type MetricTone = "neutral" | "positive" | "warning" | "critical";
+
+export type AccountKind =
+  | "checking"
+  | "savings"
+  | "investment"
+  | "cash"
+  | "credit-card"
+  | "loan";
+
+export type TransactionKind = "expense" | "income" | "transfer";
+
+export type TransactionStatus = "planned" | "cleared";
+
+export type BudgetHealth = "on-track" | "attention" | "over";
+
+export type GoalHealth = "healthy" | "attention";
+
+export type CardHealth = "healthy" | "attention" | "critical";
+
+export type DebtHealth = "stable" | "attention" | "critical";
+
+export type ItemStatus = "upcoming" | "paid" | "overdue" | "scheduled";
+
+export type RecurringCommitmentKind =
+  | "fixed-expense"
+  | "subscription"
+  | "periodic-charge"
+  | "tax"
+  | "utility"
+  | "service";
+
+export type RecurringPaymentMode = "automatic" | "manual";
+
+export type RecurringFrequency = "monthly" | "quarterly" | "semiannual" | "annual" | "custom";
+
+export type RecurringEndType = "indefinite" | "until-date" | "after-occurrences";
+
+export type RecurringCommitmentStatus = "active" | "paused" | "closed" | "completed";
+
+export type RecurringOccurrenceStatus =
+  | "pending"
+  | "paid"
+  | "auto-generated"
+  | "ignored"
+  | "failed";
+
+export type RecurringOccurrenceDisplayStatus =
+  | RecurringOccurrenceStatus
+  | "overdue"
+  | "due-today";
+
+export type SummaryMetric = {
+  id: string;
+  label: string;
+  value: number;
+  displayValue?: string;
+  delta: string;
+  helper: string;
+  tone?: MetricTone;
+};
+
+export type WorkspaceProfile = {
+  name: string;
+  ownerName: string;
+  planLabel: string;
+  cycleLabel: string;
+  updatedAt: string;
+  tagline: string;
+};
+
+export type AccountSummary = {
+  id: string;
+  name: string;
+  institution: string;
+  balance: number;
+  kind: AccountKind;
+  color: string;
+  available: number;
+  note: string;
+};
+
+export type CashFlowPoint = {
+  month: string;
+  income: number;
+  expense: number;
+  balance: number;
+};
+
+export type BudgetEnvelope = {
+  id: string;
+  name: string;
+  spent: number;
+  limit: number;
+  health: BudgetHealth;
+  committed: number;
+  remaining: number;
+  note: string;
+};
+
+export type GoalSummary = {
+  id: string;
+  name: string;
+  current: number;
+  target: number;
+  targetDate: string;
+  health: GoalHealth;
+  monthlyContribution: number;
+  note: string;
+};
+
+export type CardSummary = {
+  id: string;
+  name: string;
+  issuer: string;
+  brand: string;
+  limit: number;
+  used: number;
+  available: number;
+  dueDate: string;
+  closingDate: string;
+  minimumDue: number;
+  utilization: number;
+  rewardsLabel: string;
+  health: CardHealth;
+  color: string;
+};
+
+export type DebtSummary = {
+  id: string;
+  name: string;
+  lender: string;
+  balance: number;
+  monthlyPayment: number;
+  interestRate: number;
+  payoffMonths: number;
+  health: DebtHealth;
+  strategy: string;
+};
+
+export type TransactionRecord = {
+  id: string;
+  description: string;
+  merchant: string;
+  category: string;
+  amount: number;
+  kind: TransactionKind;
+  date: string;
+  accountId: string;
+  accountName: string;
+  status: TransactionStatus;
+  recurring: boolean;
+  note?: string;
+  cardId?: string;
+  cardName?: string;
+  recurringCommitmentId?: string;
+  recurringOccurrenceId?: string;
+};
+
+export type TransactionFeedItem = TransactionRecord;
+
+export type CategoryOption = {
+  id: string;
+  label: string;
+  kind: TransactionKind | "all";
+  color: string;
+};
+
+export type ScheduledItem = {
+  id: string;
+  title: string;
+  date: string;
+  amount: number;
+  status: ItemStatus;
+  source: string;
+};
+
+export type Recommendation = {
+  id: string;
+  title: string;
+  body: string;
+  tone: MetricTone;
+};
+
+export type ReportSlice = {
+  id: string;
+  label: string;
+  value: number;
+  share: number;
+  change: string;
+  color: string;
+};
+
+export type PayoffMilestone = {
+  id: string;
+  label: string;
+  targetDate: string;
+  amount: number;
+  note: string;
+};
+
+export type PreferenceGroup = {
+  id: string;
+  title: string;
+  description: string;
+  items: Array<{
+    id: string;
+    label: string;
+    value: string;
+    helper: string;
+  }>;
+};
+
+export type RecurringCommitment = {
+  id: string;
+  name: string;
+  description: string;
+  merchant: string;
+  amount: number;
+  kind: RecurringCommitmentKind;
+  category: string;
+  categoryId?: string;
+  accountId: string;
+  accountName: string;
+  cardId?: string;
+  cardName?: string;
+  paymentMode: RecurringPaymentMode;
+  frequency: RecurringFrequency;
+  intervalMonths?: number;
+  startDate: string;
+  dueDay: number;
+  endType: RecurringEndType;
+  endDate?: string;
+  maxOccurrences?: number;
+  status: RecurringCommitmentStatus;
+  reminderDaysBefore: number;
+  notes?: string;
+};
+
+export type RecurringOccurrenceRecord = {
+  id: string;
+  recurringCommitmentId: string;
+  referencePeriod: string;
+  dueDate: string;
+  sequence: number;
+  expectedAmount: number;
+  status: RecurringOccurrenceStatus;
+  paidAt?: string;
+  relatedTransactionId?: string;
+  autoGenerated: boolean;
+  note?: string;
+};
+
+export type RecurringOccurrence = RecurringOccurrenceRecord & {
+  commitmentName: string;
+  commitmentKind: RecurringCommitmentKind;
+  paymentMode: RecurringPaymentMode;
+  frequency: RecurringFrequency;
+  displayStatus: RecurringOccurrenceDisplayStatus;
+  accountName: string;
+  cardName?: string;
+  category: string;
+  isCurrentMonth: boolean;
+  daysUntilDue: number;
+};
+
+export type DashboardReminder = {
+  id: string;
+  occurrenceId: string;
+  recurringCommitmentId: string;
+  title: string;
+  amount: number;
+  dueDate: string;
+  displayStatus: RecurringOccurrenceDisplayStatus;
+  paymentMode: RecurringPaymentMode;
+  frequency: RecurringFrequency;
+  kind: RecurringCommitmentKind;
+  accountLabel: string;
+  category: string;
+  helper: string;
+  affectsProjectedBalance: boolean;
+  canMarkPaid: boolean;
+  canIgnore: boolean;
+};
+
+export type RecurringProjectionSummary = {
+  realBalance: number;
+  openCommitmentsAmount: number;
+  projectedBalance: number;
+  dueThisMonth: number;
+  pendingReminderCount: number;
+  failedAutomaticCount: number;
+};
+
+export type DashboardSnapshot = {
+  summary: SummaryMetric[];
+  accounts: AccountSummary[];
+  cashFlow: CashFlowPoint[];
+  budgets: BudgetEnvelope[];
+  goals: GoalSummary[];
+  transactions: TransactionFeedItem[];
+  upcomingItems: ScheduledItem[];
+};
+
+export type DashboardView = DashboardSnapshot & {
+  workspace: WorkspaceProfile;
+  cards: CardSummary[];
+  debts: DebtSummary[];
+  recommendations: Recommendation[];
+  liquidityRatio: number;
+};
+
+export type TransactionsView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  accounts: AccountSummary[];
+  categories: CategoryOption[];
+  transactions: TransactionRecord[];
+  scheduledItems: ScheduledItem[];
+};
+
+export type AccountsView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  accounts: AccountSummary[];
+  allocation: ReportSlice[];
+  allocationNote: string;
+};
+
+export type BudgetsView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  budgets: BudgetEnvelope[];
+  recommendations: Recommendation[];
+};
+
+export type CardsView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  cards: CardSummary[];
+  recentTransactions: TransactionRecord[];
+  scheduledItems: ScheduledItem[];
+};
+
+export type GoalsView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  goals: GoalSummary[];
+  milestones: PayoffMilestone[];
+  recommendations: Recommendation[];
+};
+
+export type DebtsView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  debts: DebtSummary[];
+  milestones: PayoffMilestone[];
+  recommendations: Recommendation[];
+};
+
+export type ReportsView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  cashFlow: CashFlowPoint[];
+  spendByCategory: ReportSlice[];
+  allocation: ReportSlice[];
+  recurringShare: ReportSlice[];
+  merchantHighlights: MerchantHighlight[];
+};
+
+export type PlannerView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  scheduledItems: ScheduledItem[];
+  recommendations: Recommendation[];
+};
+
+export type SettingsView = {
+  workspace: WorkspaceProfile;
+  groups: PreferenceGroup[];
+};
+
+export type RecurrencesView = {
+  workspace: WorkspaceProfile;
+  summary: SummaryMetric[];
+  accounts: AccountSummary[];
+  cards: CardSummary[];
+  categories: CategoryOption[];
+  recurringCommitments: RecurringCommitment[];
+  occurrenceRecords: RecurringOccurrenceRecord[];
+};
+
+export type MerchantHighlight = {
+  id: string;
+  merchant: string;
+  amount: number;
+  share: string;
+};
+
+export type FinanceRepositorySnapshot = {
+  currentDate: string;
+  workspace: WorkspaceProfile;
+  accounts: AccountSummary[];
+  budgets: BudgetEnvelope[];
+  goals: GoalSummary[];
+  cards: CardSummary[];
+  debts: DebtSummary[];
+  transactions: TransactionRecord[];
+  cashFlow: CashFlowPoint[];
+  categoryOptions: CategoryOption[];
+  scheduledItems: ScheduledItem[];
+  recommendations: Recommendation[];
+  spendByCategory: ReportSlice[];
+  allocation: ReportSlice[];
+  recurringShare: ReportSlice[];
+  milestones: PayoffMilestone[];
+  settings: PreferenceGroup[];
+  merchantHighlights: MerchantHighlight[];
+  recurringCommitments: RecurringCommitment[];
+  recurringOccurrenceRecords: RecurringOccurrenceRecord[];
+};
